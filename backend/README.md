@@ -44,6 +44,41 @@ $ npm run start:dev
 $ npm run start:prod
 ```
 
+## Check the local Fastify server
+
+From `backend`, run `npm run start:dev` and leave it running. In a second terminal, run `curl -i http://localhost:3000/`. You should see `200 OK` and `Hello World!`. In Postman, you can send the same `GET` request. If `.env` sets `PORT`, use that port in the URL.
+
+The watch command restarts the NestJS server when you save a TypeScript change. Send the request again to see the updated response.
+
+## Browse the OpenAPI docs
+
+With the backend running, open `http://localhost:3000/docs` for Swagger UI. To try the upload there, expand `POST /uploads`, click **Try it out**, choose a PDF in the `file` field, and click **Execute**.
+
+For Postman, click **Import**, paste `http://localhost:3000/openapi.json`, and import it as a **Postman Collection**. The development spec supplies the server URL for `{{baseUrl}}`. If you set `PORT` in `.env`, use that port for both URLs. For an existing collection, hover over `{{baseUrl}}` and check that it resolves to `http://localhost:3000` or to your configured port.
+
+### Update Postman from GitHub Actions
+
+In GitHub, open **Settings → Secrets and variables → Actions** and add a repository secret named `POSTMAN_API_KEY`. Use a Postman API key from an account that can edit the linked workspace. Keep a single cloud collection named **ContractIQ API** so the first publish can match it by name.
+
+Push to `main`, or run **Publish ContractIQ to Postman** from the **Actions** tab on `main`. The workflow exports the latest spec from NestJS, updates the linked collection, then pushes the Postman resources to the workspace. In Postman, switch to **Cloud View** to see the published collection. Choose a local PDF in the `file` field each time you set up the upload request on a new machine.
+
+## Upload a PDF to Google Cloud Storage
+
+1. In a Google Cloud project with billing enabled, create a private regional **Standard** bucket in `us-east1`. Enable **Public access prevention**.
+2. Set `GCS_BUCKET` to the bucket name in `backend/.env`. Give your local Google account permission to create objects in that bucket and run `gcloud auth application-default login`. The app uses these credentials automatically.
+3. From `backend`, run `npm run start:dev`.
+4. In Postman, send `POST http://localhost:3000/uploads`. Under **Body → form-data**, add a key named `file`, set its type to **File**, and choose a sample PDF of up to 10 MiB.
+
+The request returns `201 Created` after Cloud Storage saves the file.
+
+```json
+{"documentId":"ae9458f9-909c-4131-9b75-45f6859e3b67","status":"uploaded"}
+```
+
+Find the PDF in the bucket under `documents/<documentId>/original.pdf`. Use a sample document for this local development endpoint. The upload checks for a PDF signature in the file bytes. Full parsing belongs to the extraction step.
+
+See Google's [local authentication setup](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment) for the `gcloud` login.
+
 ## Run tests
 
 ```bash
