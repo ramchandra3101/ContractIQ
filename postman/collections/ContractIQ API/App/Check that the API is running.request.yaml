@@ -1,0 +1,12 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/"
+method: GET
+headers:
+  Accept: text/plain
+body:
+  type: formdata
+  content: []
+settings: {}
+examples: ./.resources/Check that the API is running.resources/examples
+order: 1000

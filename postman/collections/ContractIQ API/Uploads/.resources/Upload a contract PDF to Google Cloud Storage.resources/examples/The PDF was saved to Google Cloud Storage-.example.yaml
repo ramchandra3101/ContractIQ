@@ -1,0 +1,48 @@
+$kind: http-example
+name: The PDF was saved to Google Cloud Storage.
+request:
+  url: "{{baseUrl}}/uploads"
+  method: POST
+  headers:
+    Content-Type: multipart/form-data
+    Accept: application/json
+  body:
+    type: formdata
+    content:
+      - type: file
+        key: file
+        src: ""
+        description: PDF up to 10 MiB.
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "documentId": "43949c94-b59c-b53e-b463-01672a163eb5",
+        "status": "uploaded"
+      }
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "uploaded"
+            ]
+          }
+        },
+        "required": [
+          "documentId",
+          "status"
+        ]
+      }
+order: 1000

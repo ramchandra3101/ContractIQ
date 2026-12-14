@@ -1,0 +1,118 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "AppController_getHello",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The API is reachable.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "Hello World!"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Check that the API is running",
+        "tags": [
+          "App"
+        ]
+      }
+    },
+    "/uploads": {
+      "post": {
+        "operationId": "DocumentsController_upload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "PDF up to 10 MiB."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The PDF was saved to Google Cloud Storage.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "documentId",
+                    "status"
+                  ],
+                  "properties": {
+                    "documentId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "uploaded"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The upload is missing or invalid."
+          },
+          "413": {
+            "description": "The PDF exceeds 10 MiB."
+          },
+          "415": {
+            "description": "The file is not a PDF."
+          },
+          "503": {
+            "description": "Document storage is unavailable."
+          }
+        },
+        "summary": "Upload a contract PDF to Google Cloud Storage",
+        "tags": [
+          "Uploads"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "ContractIQ API",
+    "description": "Check the API and upload contract PDFs.",
+    "version": "0.0.1",
+    "contact": {
+
+    }
+  },
+  "tags": [],
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local development"
+    }
+  ],
+  "components": {
+    "schemas": {
+
+    }
+  }
+}

@@ -1,25 +1,73 @@
-name: Postman sync
+name: Publish ContractIQ to Postman
+
 on:
   push:
-    branches: ["main"]
-
-concurrency:
-  group: postman-sync-${{ github.ref }}
-  cancel-in-progress: true
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: postman-main
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  postman-sync:
-    name: Postman sync
+  publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Push workspace
-        uses: postmanlabs/postman-cli-action@v1
+      - uses: actions/setup-node@v4
         with:
-          api-key: ${{ secrets.POSTMAN_API_KEY }}
-          command: postman workspace push --yes
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Build the API
+        working-directory: backend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Export the OpenAPI spec
+        env:
+          NODE_ENV: development
+          PORT: 3000
+        run: |
+          node backend/dist/main.js > "$RUNNER_TEMP/contractiq-api.log" 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+
+          if ! curl --fail --silent --show-error --retry 15 --retry-connrefused \
+            --retry-delay 1 --max-time 5 "http://localhost:$PORT/openapi.json" \
+            --output "$RUNNER_TEMP/contractiq-openapi.json"; then
+            cat "$RUNNER_TEMP/contractiq-api.log"
+            exit 1
+          fi
+          mv "$RUNNER_TEMP/contractiq-openapi.json" 'postman/specs/ContractIQ API/index.json'
+
+      - name: Install Postman CLI
+        run: curl --fail --silent --show-error --location https://dl-cli.pstmn.io/install/unix.sh | sh
+
+      - name: Update and validate the collection
+        run: |
+          postman spec sync collection 'postman/specs/ContractIQ API/index.json'
+          postman workspace lint
+
+      - name: Publish to the linked Postman workspace
+        env:
+          POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
+        run: |
+          if [[ -z "$POSTMAN_API_KEY" ]]; then
+            echo '::error::Add POSTMAN_API_KEY as a GitHub Actions repository secret.'
+            exit 1
+          fi
+          postman workspace push --yes

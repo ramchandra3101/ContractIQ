@@ -1,0 +1,21 @@
+$kind: http-example
+name: The file is not a PDF.
+request:
+  url: "{{baseUrl}}/uploads"
+  method: POST
+  headers:
+    Content-Type: multipart/form-data
+  body:
+    type: formdata
+    content:
+      - type: file
+        key: file
+        src: ""
+        description: PDF up to 10 MiB.
+response:
+  statusCode: 415
+  statusText: Unsupported Media Type
+  body:
+    type: text
+    content: ""
+order: 4000

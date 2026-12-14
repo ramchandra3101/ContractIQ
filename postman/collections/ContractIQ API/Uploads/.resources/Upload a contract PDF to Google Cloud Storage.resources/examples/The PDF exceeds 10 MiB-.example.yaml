@@ -1,0 +1,21 @@
+$kind: http-example
+name: The PDF exceeds 10 MiB.
+request:
+  url: "{{baseUrl}}/uploads"
+  method: POST
+  headers:
+    Content-Type: multipart/form-data
+  body:
+    type: formdata
+    content:
+      - type: file
+        key: file
+        src: ""
+        description: PDF up to 10 MiB.
+response:
+  statusCode: 413
+  statusText: Request Entity Too Large
+  body:
+    type: text
+    content: ""
+order: 3000

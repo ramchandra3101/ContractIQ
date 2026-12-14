@@ -2,8 +2,9 @@
 workspace:
   id: 43bd2601-e87e-4c69-8b95-12b17b7ed076
 
-# All resources in the `postman/` folder are automatically registered in Local View.
-# Point to additional files outside the `postman/` folder to register them individually. Example:
-#localResources:
-#  collections:
-#    - ../tests/E2E Test Collection/
+localResources:
+  specs:
+    - ../postman/specs/ContractIQ API/index.json
+resourceNameMappings:
+  specs:
+    - ../postman/specs/ContractIQ API/index.json: ContractIQ API

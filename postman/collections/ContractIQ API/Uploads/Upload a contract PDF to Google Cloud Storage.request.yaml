@@ -1,0 +1,16 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/uploads"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src: ""
+      description: PDF up to 10 MiB.
+settings: {}
+examples: ./.resources/Upload a contract PDF to Google Cloud Storage.resources/examples
+order: 1000

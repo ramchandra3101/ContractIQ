@@ -1,0 +1,24 @@
+$kind: http-example
+name: The API is reachable.
+request:
+  url: "{{baseUrl}}/"
+  method: GET
+  headers:
+    Accept: text/plain
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: text/plain
+  body:
+    type: text
+    content: Hello World!
+    $type: |-
+      {
+        "type": "string",
+        "example": "Hello World!"
+      }
+order: 1000

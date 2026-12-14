@@ -1,0 +1,4 @@
+$kind: collection
+description: Check the API and upload contract PDFs.
+variables:
+  baseUrl: http://localhost:3000
